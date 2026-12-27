@@ -1,0 +1,26 @@
+# Evangadi Forum
+
+> Evangadi Forum is an AI-assisted learning community for technical questions and answers.
+
+## About
+
+Evangadi Forum helps learners ask technical questions with useful context, discuss answers in readable threads, and find related questions through keyword and semantic search.
+
+The public landing page explains the platform and its course-document workflow. The signed-in forum is intended for authenticated learners.
+
+## Main capabilities
+
+- Community question-and-answer discussions.
+- Markdown-formatted questions and replies.
+- Keyword search and embedding-based semantic question search.
+- Optional AI assistance for drafting questions and checking answer relevance.
+- A course knowledge base that can retrieve relevant passages from uploaded course documents and use them as supporting context for answers.
+
+## Access and privacy
+
+The public landing page is available at https://evangadiforum.zelalem.tech/.
+Dashboard pages, discussion feeds, user accounts, and uploaded knowledge-base documents are application features that require authentication. Do not assume private learner content or uploaded documents are public.
+
+## Primary source
+
+- https://evangadiforum.zelalem.tech/

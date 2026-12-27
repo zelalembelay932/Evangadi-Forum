@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Do not expose signed-in application views or API endpoints to crawlers.
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /questions/
+Disallow: /my-questions
+Disallow: /rag-documents
+Disallow: /reset-password/
+
+Sitemap: https://evangadiforum.zelalem.tech/sitemap.xml
