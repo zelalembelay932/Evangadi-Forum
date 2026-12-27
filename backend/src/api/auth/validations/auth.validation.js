@@ -43,6 +43,16 @@ export const loginValidation = [
   validationErrorHandler,
 ];
 
+export const googleAuthValidation = [
+  body('credential')
+    .notEmpty()
+    .withMessage('Google credential is required')
+    .isString()
+    .withMessage('Google credential must be a string'),
+
+  validationErrorHandler,
+];
+
 // New feature start
 export const forgotPasswordValidation = [
   body('email')

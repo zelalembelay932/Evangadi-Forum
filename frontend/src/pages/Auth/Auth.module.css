@@ -514,6 +514,34 @@
     background-color: var(--surface);
 }
 
+.auth__googleContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+}
+
+.auth__googleContainer--loading {
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+.auth__googleButton {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+}
+
+.auth__googleUnavailable,
+.auth__googleStatus {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    text-align: center;
+}
+
 /* Social Buttons Container */
 .auth__socialButtons {
     display: flex;

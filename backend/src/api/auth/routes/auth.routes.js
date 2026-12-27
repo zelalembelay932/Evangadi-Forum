@@ -4,12 +4,14 @@ import {
   loginController,
   forgotPasswordController,
   resetPasswordController,
+  googleAuthController,
 } from '../controller/auth.controller.js';
 import {
   registerValidation,
   loginValidation,
   forgotPasswordValidation,
   resetPasswordValidation,
+  googleAuthValidation,
 } from '../validations/auth.validation.js';
 
 const router = express.Router();
@@ -49,6 +51,8 @@ router.post('/register', registerValidation, registerController);
  * @access Public
  */
 router.post('/login', loginValidation, loginController);
+
+router.post('/google', googleAuthValidation, googleAuthController);
 
 // New feature start
 router.post(

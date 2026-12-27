@@ -17,6 +17,23 @@ if (!JWT_SECRET) {
 
 const normalizeEmail = email => email.trim().toLowerCase();
 
+export const generateApplicationToken = user => {
+  const payload = {
+    id: user.user_id,
+    firstName: user.first_name,
+    lastName: user.last_name,
+  };
+
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+};
+
+export const toApplicationUser = user => ({
+  id: user.user_id,
+  firstName: user.first_name,
+  lastName: user.last_name,
+  email: user.email,
+});
+
 /**
  * Checks if a user exists by email.
  *
@@ -101,6 +118,12 @@ export const loginService = async ({ email, password }) => {
   }
 
   const user = rows[0];
+  if (!user.password_hash) {
+    throw new UnauthenticatedError(
+      'This account uses Google sign-in. Continue with Google to sign in.',
+    );
+  }
+
   const isMatch = await bcrypt.compare(password, user.password_hash);
 
   if (!isMatch) {

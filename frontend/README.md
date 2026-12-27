@@ -1,5 +1,18 @@
 # React + Vite
 
+## Google authentication setup
+
+Create an OAuth 2.0 Web application client in Google Cloud Console and add
+these authorized JavaScript origins:
+
+- `http://localhost:5173`
+- `https://evangadiforum.zelalem.tech`
+
+Copy the Web client ID into `frontend/.env` as
+`VITE_GOOGLE_CLIENT_ID`. Set the same client ID on the backend as
+`GOOGLE_CLIENT_ID`. These settings are public Web client configuration; do not
+add a client secret or private credential to frontend code or environment files.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

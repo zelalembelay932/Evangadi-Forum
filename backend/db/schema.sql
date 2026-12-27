@@ -13,7 +13,8 @@ CREATE TABLE `users` (
     `first_name` VARCHAR(50) NOT NULL,
     `last_name` VARCHAR(50) NOT NULL,
     `email` VARCHAR(320) NOT NULL UNIQUE,
-    `password_hash` VARCHAR(255) NOT NULL,
+    `password_hash` VARCHAR(255) NULL,
+    `google_sub` VARCHAR(255) NULL,
     `reset_token_hash` CHAR(64) NULL,
     `reset_token_expires_at` DATETIME NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -21,7 +22,8 @@ CREATE TABLE `users` (
     CHECK (`email` = LOWER(`email`)),
     
     INDEX `idx_users_email` (`email`),
-    INDEX `idx_users_reset_token_hash` (`reset_token_hash`)
+    INDEX `idx_users_reset_token_hash` (`reset_token_hash`),
+    UNIQUE KEY `uq_users_google_sub` (`google_sub`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
