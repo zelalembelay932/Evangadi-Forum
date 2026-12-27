@@ -5,6 +5,22 @@ import {
   forgotPasswordService,
   resetPasswordService,
 } from '../service/auth.service.js';
+import { googleAuthService } from '../service/google-auth.service.js';
+
+export const googleAuthController = async (req, res, next) => {
+  try {
+    const authResult = await googleAuthService(req.body?.credential);
+
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: 'Google sign-in successful.',
+      user: authResult.user,
+      token: authResult.token,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 /**
  * Handles user registration requests.

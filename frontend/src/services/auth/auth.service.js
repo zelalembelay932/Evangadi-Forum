@@ -31,6 +31,20 @@ async function login(credentials) {
   }
 }
 
+async function loginWithGoogle(credential) {
+  try {
+    const response = await apiClient.post("/api/auth/google", { credential });
+    const { user, token } = response.data;
+
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(user));
+
+    return { user, token };
+  } catch (error) {
+    throw handleAuthError(error);
+  }
+}
+
 // New feature start
 async function forgotPassword(email) {
   try {
@@ -131,6 +145,7 @@ function handleAuthError(error) {
 export const authService = {
   register,
   login,
+  loginWithGoogle,
   forgotPassword,
   resetPassword,
   logout,

@@ -69,6 +69,20 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const loginWithGoogle = async (credential) => {
+    setLoading(true);
+    try {
+      const { user: authenticatedUser } =
+        await authService.loginWithGoogle(credential);
+      setUser(authenticatedUser);
+      return { success: true };
+    } catch (error) {
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   /**
    * Clears the user session and redirects to the login page.
    */
@@ -84,6 +98,7 @@ export function AuthProvider({ children }) {
     loading,
     register,
     login,
+    loginWithGoogle,
     logout,
     isAuthenticated: !!user,
   };

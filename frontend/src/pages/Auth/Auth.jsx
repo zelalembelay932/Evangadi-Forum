@@ -1,7 +1,7 @@
 /**
  * Auth: combined login + register form; switches mode without changing routes.
  */
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -20,7 +20,7 @@ import styles from "./Auth.module.css";
 export default function Auth() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { register, login } = useAuth();
+  const { register, login, loginWithGoogle } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
 
   // Registration form state
@@ -35,6 +35,124 @@ export default function Auth() {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState(null);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleReady, setGoogleReady] = useState(false);
+  const googleInitializedRef = useRef(false);
+  const googleProcessingRef = useRef(false);
+
+  const googleClientId =
+    import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || "";
+
+  const renderGoogleButton = useCallback(
+    (buttonElement) => {
+      if (!buttonElement || !googleReady || !window.google?.accounts?.id) {
+        return;
+      }
+
+      buttonElement.replaceChildren();
+      window.google.accounts.id.renderButton(buttonElement, {
+        type: "standard",
+        theme: "outline",
+        size: "large",
+        text: isLogin ? "signin_with" : "continue_with",
+        shape: "rectangular",
+        width: 320,
+      });
+    },
+    [googleReady, isLogin],
+  );
+
+  const handleGoogleCredential = useCallback(
+    async (response) => {
+      if (googleProcessingRef.current) return;
+      if (!response?.credential) {
+        setError("Google did not return a valid credential. Please try again.");
+        return;
+      }
+
+      googleProcessingRef.current = true;
+      setGoogleLoading(true);
+      setError(null);
+      setSuccessMessage(null);
+
+      try {
+        await loginWithGoogle(response.credential);
+        setSuccessMessage("Google sign-in successful. Redirecting...");
+
+        const fromLocation = location.state?.from;
+        const from =
+          fromLocation?.pathname
+            ? `${fromLocation.pathname}${fromLocation.search || ""}${fromLocation.hash || ""}`
+            : "/dashboard";
+
+        navigate(from, { replace: true });
+      } catch (err) {
+        setError(err.message || "Google sign-in failed. Please try again.");
+      } finally {
+        googleProcessingRef.current = false;
+        setGoogleLoading(false);
+      }
+    },
+    [location.state, loginWithGoogle, navigate],
+  );
+
+  useEffect(() => {
+    if (!googleClientId || googleInitializedRef.current) return;
+
+    let cancelled = false;
+
+    const loadGoogleScript = () => {
+      if (window.google?.accounts?.id) {
+        return Promise.resolve();
+      }
+
+      const existingScript = document.querySelector(
+        'script[data-google-identity-services="true"]',
+      );
+
+      if (existingScript) {
+        return new Promise((resolve, reject) => {
+          existingScript.addEventListener("load", resolve, { once: true });
+          existingScript.addEventListener("error", reject, { once: true });
+        });
+      }
+
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+      script.dataset.googleIdentityServices = "true";
+
+      const scriptPromise = new Promise((resolve, reject) => {
+        script.addEventListener("load", resolve, { once: true });
+        script.addEventListener("error", reject, { once: true });
+      });
+
+      document.head.appendChild(script);
+      return scriptPromise;
+    };
+
+    loadGoogleScript()
+      .then(() => {
+        if (cancelled || !window.google?.accounts?.id) return;
+
+        googleInitializedRef.current = true;
+        setGoogleReady(true);
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: handleGoogleCredential,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setError("Google sign-in could not be loaded. Please try again.");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [googleClientId, handleGoogleCredential]);
 
   const handleForgotPassword = async (e) => {
     e.preventDefault();
@@ -134,7 +252,6 @@ export default function Auth() {
         // Check location state for original URL after login
         // Redirect to original URL if present, otherwise dashboard
         const from = location.state?.from?.pathname || "/dashboard";
-        navigate(from, { replace: true });
         navigate(from, { replace: true });
       } else {
         // Registration flow
@@ -463,8 +580,37 @@ export default function Auth() {
                       <div className={styles.auth__dividerBorder}></div>
                     </div>
                     <div className={styles.auth__dividerText}>
-                      Additional options
+                      Or continue with
                     </div>
+                  </div>
+
+                  <div
+                    className={`${styles.auth__googleContainer} ${
+                      googleLoading ? styles["auth__googleContainer--loading"] : ""
+                    }`}
+                    aria-busy={googleLoading}
+                  >
+                    {googleClientId ? (
+                      <div
+                        ref={renderGoogleButton}
+                        className={styles.auth__googleButton}
+                        aria-label={
+                          isLogin
+                            ? "Sign in with Google"
+                            : "Continue with Google"
+                        }
+                      />
+                    ) : (
+                      <p className={styles.auth__googleUnavailable}>
+                        Google sign-in is unavailable until
+                        VITE_GOOGLE_CLIENT_ID is configured.
+                      </p>
+                    )}
+                    {googleLoading && (
+                      <p className={styles.auth__googleStatus} role="status">
+                        Completing Google sign-in...
+                      </p>
+                    )}
                   </div>
                 </form>
               )}
